@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr" translate="no">
+<html lang="en" translate="no">
 <head>
   <meta charset="UTF-8">
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VitalWatch : monitoring</title>
-  <meta name="description" content="Monitoring patient simulé : capteur connecté, réseau imparfait, alarmes fiables et score NEWS2.">
+  <meta name="description" content="Simulated patient monitoring: connected sensor, unreliable network, reliable alarms and NEWS2 score.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://valentin-auger-laboratoire.github.io/portfolio/demos/vitalwatch/">
-  <meta property="og:title" content="VitalWatch : monitoring patient connecté et système d'alerte">
-  <meta property="og:description" content="Monitoring patient simulé : capteur connecté, réseau imparfait, alarmes fiables et score NEWS2.">
+  <meta property="og:title" content="VitalWatch: connected patient monitoring and alert system">
+  <meta property="og:description" content="Simulated patient monitoring: connected sensor, unreliable network, reliable alarms and NEWS2 score.">
   <meta property="og:image" content="https://valentin-auger-laboratoire.github.io/portfolio/assets/projets/vitalwatch.jpg">
   <meta property="og:image:width" content="960">
   <meta property="og:image:height" content="600">
@@ -71,7 +71,7 @@
         </div>
         <div class="panel"><dl class="kpis" id="kpis"></dl></div>
         <div class="panel">
-          <div class="chart"><p><span><i style="background:#7bd389"></i>FC</span><span><i style="background:#f2e27a"></i>FR</span><span><i style="background:#ff9a6b"></i>PAS</span><span><i style="background:#8ab4ff"></i>SpO2</span><span data-t="lgAl"></span></p><canvas id="cvV"></canvas></div>
+          <div class="chart"><p><span><i style="background:#7bd389"></i><span data-t="lFC">HR</span></span><span><i style="background:#f2e27a"></i><span data-t="lFR">RR</span></span><span><i style="background:#ff9a6b"></i><span data-t="lPAS">SBP</span></span><span><i style="background:#8ab4ff"></i>SpO2</span><span data-t="lgAl"></span></p><canvas id="cvV"></canvas></div>
           <div class="chart" style="margin-top:10px"><p><span data-t="lgNews"></span></p><canvas id="cvN" style="height:150px"></canvas></div>
         </div>
         <div class="panel row2">
@@ -89,6 +89,7 @@
     const V = window.VitalWatch, C = window.Commun, $ = (id) => document.getElementById(id), DUREE = 6 * 3600;
     const T = {
       fr: {
+        lFC: 'FC', lFR: 'FR', lPAS: 'PAS',
         back: '← Retour au portfolio', eyebrow: 'Démo · projet personnel en Python (mars 2026)', title: 'VitalWatch : monitoring patient connecté et système d\'alerte',
         intro: "Un capteur au lit du patient envoie ses constantes toutes les 10 secondes au poste de soins, à travers un réseau qui perd, retarde et mélange des messages. Le moniteur doit déclencher les bonnes alarmes : ni trop (l'équipe finit par ne plus les écouter), ni trop peu. La démo rejoue 6 heures de surveillance.",
         warn: 'Patient, capteur et réseau simulés ; seuils indicatifs. Même logique que le code Python du dépôt. Projet d\'étude, pas un dispositif médical.',
@@ -107,6 +108,7 @@
         repo: 'Code Python, tests et explications sur GitHub ↗', alerte: 'Conscience',
       },
       en: {
+        lFC: 'HR', lFR: 'RR', lPAS: 'SBP',
         back: '← Back to portfolio', eyebrow: 'Demo · personal project in Python (March 2026)', title: 'VitalWatch: connected patient monitoring and alert system',
         intro: 'A bedside sensor sends vital signs to the nursing station every 10 seconds, through a network that loses, delays and reorders messages. The monitor must raise the right alarms: not too many (the team stops listening), not too few. The demo replays 6 hours of monitoring.',
         warn: 'Simulated patient, sensor and network; indicative thresholds. Same logic as the Python code in the repository. Study project, not a medical device.',
@@ -173,8 +175,8 @@
       const silence = m && tps - m.t > 60;
       const bloc = (k, lab, v, u, extra) => `<div class="cst ${k} ${actives.has(k) ? 'alarme' : ''} ${extra || ''}"><b>${lab}</b><span>${v}</span><small>${u}</small></div>`;
       const val = (k, d) => (!m || silence ? '--' : m.artefact && (k === 'spo2' || k === 'fc') ? '?' : nf(m[k], d));
-      $('ecran').innerHTML = bloc('fc', 'FC', val('fc', 0), '/min', m && m.artefact ? 'art' : '') + bloc('spo2', 'SpO2', val('spo2', 0), '%', m && m.artefact ? 'art' : '')
-        + bloc('fr', 'FR', val('fr', 0), '/min') + bloc('pas', 'PAS', val('pas', 0), 'mmHg') + bloc('temp', 'T°', val('temp', 1), '°C')
+      $('ecran').innerHTML = bloc('fc', L.t('lFC'), val('fc', 0), '/min', m && m.artefact ? 'art' : '') + bloc('spo2', 'SpO2', val('spo2', 0), '%', m && m.artefact ? 'art' : '')
+        + bloc('fr', L.t('lFR'), val('fr', 0), '/min') + bloc('pas', L.t('lPAS'), val('pas', 0), 'mmHg') + bloc('temp', 'T°', val('temp', 1), '°C')
         + `<div class="cst news ${hn ? hn.niveau : ''}"><b>NEWS2</b><span>${hn ? hn.score : '--'}</span><small>${hn ? L.t(hn.niveau === 'bas' ? 'bas_' : hn.niveau) : ''}</small></div>`;
       $('horloge').textContent = hm(tps) + ' / 6 h 00' + (m ? ` · ${L.t('alerte')} ${m.conscience}` : '');
       $('tps').value = tps;
